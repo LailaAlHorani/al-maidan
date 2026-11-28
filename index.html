@@ -456,8 +456,18 @@ function countText(n){
 
 function render(){
   const q=$("#q").value.trim(),dp=toEn($("#dept").value),sp=toEn($("#spec").value),fo=$("#focus").value;
-  const tab=DATA.tabs[cur];
-  const rows=tab.rows.filter(r=>{
+  
+  // LOGIC UPDATE: Global Search integration
+  let sourceRows = [];
+  if (q.length > 0) {
+    DATA.tabs.forEach(t => sourceRows.push(...t.rows));
+    // Filter duplicates so people don't show up twice if they exist in multiple tabs
+    sourceRows = [...new Set(sourceRows)]; 
+  } else {
+    sourceRows = DATA.tabs[cur].rows;
+  }
+
+  const rows=sourceRows.filter(r=>{
     if(dp&&r.dept!==dp)return false;
     if(sp&&r.role!==sp)return false;
     const f=(r.focus||"").toLowerCase();
